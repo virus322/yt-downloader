@@ -1,10 +1,9 @@
-name: YouTube Video Downloader
+name: YouTube Downloader (Direct Link)
 
 on:
   workflow_dispatch:
     inputs:
       url:
-        description: "YouTube Video URL"
         required: true
 
 jobs:
@@ -12,14 +11,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Update system
+      - name: Install tools
         run: |
           sudo apt update
           sudo apt install ffmpeg -y
-
-      - name: Install yt-dlp
-        run: |
-          pip install -U yt-dlp
+          pip install yt-dlp
 
       - name: Download video
         run: |
@@ -28,12 +24,11 @@ jobs:
           --merge-output-format mp4 \
           -o "video.mp4"
 
-      - name: Check file
-        run: |
-          ls -lah
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
         with:
+          tag_name: video-${{ github.run_id }}
           name: youtube-video
-          path: video.mp4
+          files: video.mp4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
