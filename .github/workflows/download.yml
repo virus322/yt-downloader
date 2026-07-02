@@ -1,34 +1,21 @@
-name: YouTube Downloader (Direct Link)
+name: download
 
 on:
   workflow_dispatch:
     inputs:
+      job_id:
+        description: "Job ID"
+        required: true
       url:
+        description: "Video URL"
         required: true
 
 jobs:
-  download:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Install tools
+      - name: Download
         run: |
-          sudo apt update
-          sudo apt install ffmpeg -y
-          pip install yt-dlp
-
-      - name: Download video
-        run: |
-          yt-dlp "${{ inputs.url }}" \
-          -f "bv*+ba/b" \
-          --merge-output-format mp4 \
-          -o "video.mp4"
-
-      - name: Upload to Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: video-${{ github.run_id }}
-          name: youtube-video
-          files: video.mp4
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          echo "JOB: ${{ github.event.inputs.job_id }}"
+          echo "URL: ${{ github.event.inputs.url }}"
