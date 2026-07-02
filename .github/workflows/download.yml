@@ -1,13 +1,11 @@
-name: download
+name: YouTube Downloader
 
 on:
   workflow_dispatch:
     inputs:
       job_id:
-        description: "Job ID"
         required: true
       url:
-        description: "Video URL"
         required: true
 
 jobs:
@@ -15,7 +13,20 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download
+      - name: Install yt-dlp
         run: |
-          echo "JOB: ${{ github.event.inputs.job_id }}"
-          echo "URL: ${{ github.event.inputs.url }}"
+          sudo apt update
+          sudo apt install -y python3-pip
+          pip3 install yt-dlp
+
+      - name: Download video
+        run: |
+          yt-dlp "${{ github.event.inputs.url }}" -o video.mp4
+
+      - name: Upload Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: video-${{ github.run_id }}
+          files: video.mp4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
