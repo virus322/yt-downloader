@@ -1,0 +1,39 @@
+name: YouTube Video Downloader
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "YouTube Video URL"
+        required: true
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Update system
+        run: |
+          sudo apt update
+          sudo apt install ffmpeg -y
+
+      - name: Install yt-dlp
+        run: |
+          pip install -U yt-dlp
+
+      - name: Download video
+        run: |
+          yt-dlp "${{ inputs.url }}" \
+          -f "bv*+ba/b" \
+          --merge-output-format mp4 \
+          -o "video.mp4"
+
+      - name: Check file
+        run: |
+          ls -lah
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-video
+          path: video.mp4
